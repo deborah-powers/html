@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang='fr-Fr'><head><title>download images from google photos using python</title><base target='_blank'/><meta charset='utf-8'/><meta name='viewport' content='width=device-width, initial-scale=1'/><meta name='subject' content='programmation'/><meta name='author' content='Dominik Polzer'/><meta name='link' content='https://towardsdatascience.com/how-to-download-images-from-google-photos-using-python-and-photos-library-api-6f9c1e60a3f3/'/><meta name='date' content='2022/05/23'/><link rel='stylesheet' type='text/css' href='file:///C:/wamp64/www/site-dp/library-css/structure.css' /><link rel='stylesheet' type='text/css' href='file:///C:/wamp64/www/site-dp/library-css/perso.css' media='screen' />
+<style type='text/css'>
+img { width: 24em; } /* numérotation des chapitres */
+h2 { counter-increment: section; }
+h2:before { content: counter(section) ". "; }
+</style></head><body>
+	<h1>How to Download Images from Google Photos using Python and Photos Library API</h1>
+<p>Using the Google Photos REST API you can download, upload and modify images stored in Google Photos.</p>
+	<img src='https://assets.insightmediagroup.io/media/wp-content/uploads/2022/05/1LDYJValqK1zV9ru4EwZ08g.png' alt="" />
+<p>Just as a quick refresher, REST is an architectural style for application programming interfaces that allows interaction with RESTful web services. [Red20]</p>
+<p>A GET request allows retrieving database entries, POST requests to create new entries, PUT requests to update an entry and DELETE requests to delete one.</p>
+<p>The following steps describe how to set up a simple project that lets you use Python to download images from Google Photos:</p><div>
+<p>Learn this step by step with the interactive<a href='https://roadmap.sh/aws?utm_source=towards+data+science&utm_medium=referral&utm_campaign=roadmap-inline&utm_content=how-to-download-images-from-google-photos-using-python-and-photos-library-api-6f9c1e60a3f3'>AWS</a>roadmap.</p>
+<h2>Open a terminal window and navigate to your working directory</h2>
+<h2>Create the subfolder structure or clone the repo</h2>
+<xmp>git clone git@github.com:polzerdo55862/google-photos-api.git</xmp>
+<p><a href='https://github.com/polzerdo55862/google-photos-api.git'>https://github.com/polzerdo55862/google-photos-api.git</a></p>
+<figure>
+	<img src='https://assets.insightmediagroup.io/media/wp-content/uploads/2022/05/1Oo4LdylmyGmLhnbTYmVOIQ.png' alt="" />
+	<figcaption>Folder structure</figcaption>
+</figure>
+<p>The repo contains the following subfolders:</p><dl><dt>credentials</dt><dd>folder to store the credentials you need to authenticate your Python App to the Google Photos Library</dd><dt>media_items_list</dt><dd>each time the script is run, it saves a.csv file with all Google Photos media items and corresponding metadata uploaded in the specified period</dd><dt>downloads</dt><dd>stores downloaded images from Google Photos</dd></dl>
+<h2>Create a virtual environment and install required packages</h2>
+<xmp>python3 -m venv venv</xmp>
+<p>activate it</p>
+<xmp>source./venv/bin/activate</xmp>
+<p>and install requirements</p>
+<xmp>pip install -r requirements.txt</xmp>
+<h2>Add venv to Jupyter Notebook</h2>
+<p>Install ipykernel which provides the IPython kernel for Jupyter:</p>
+<xmp>pip install ipykernel</xmp>
+<p>and add your virtual environment to Jupyter:</p>
+<xmp>python -m ipykernel install --user --name=venv</xmp>
+<p>You can check the installation by navigating to /Users/Library/Jupyter/kernels</p>
+<p>There should be a new directory called venv.</p>
+<p>In the folder, you will find the kernel.json file, which defines the path for the Python installation you are using.</p>
+<p>To uninstall a kernel that is no longer needed:</p>
+<xmp>jupyter kenelspec uninstall venv</xmp>
+<h2>Navigate to the folder and start jupyter notebook/lab</h2>
+<xmp>jupyter lab .</xmp>
+<p>create a new jupyter notebook file (or open the existing one in the repo) and select the just created environment venv as Kernel.</p>
+<figure>
+	<img src='https://assets.insightmediagroup.io/media/wp-content/uploads/2022/05/1FK0GRiXGh7wvLSmSUAP0iQ.png' alt="" />
+	<figcaption>Select virtual environment in Jupyter Notebook</figcaption>
+</figure>
+<h2>Enable Google Photos API Service</h2>
+<p>Go to the <a href='https://console.cloud.google.com/'>Google API Console</a>.</p>
+<p>From the menu bar, select a project or create a new project.</p>
+<figure>
+	<img src='https://assets.insightmediagroup.io/media/wp-content/uploads/2022/05/1TM_B3DddWIR6gr3PZrKVlw.gif'/>
+	<figcaption>Create new project</figcaption>
+</figure>
+<p>To open the Google API Library, select APIs & Services > Library</p>
+<p>from the navigation menu on the left, Search for Google Photos Library API</p>
+<p>Select the correct result and click enable. If its already enabled, click manage</p>
+<p>Afterwards, it will forward you to the Photos API/Service <a href='https://console.cloud.google.com/apis/credentials'>details page</a></p>
+<figure>
+	<img src='https://assets.insightmediagroup.io/media/wp-content/uploads/2022/05/1j6U8_RLo9S5vQWD3WZQwNA.gif'/>
+	<figcaption>Enable API</figcaption>
+</figure>
+<h2>Configure OAuth consent screen [Sta21]</h2>
+<p>On the left side of the Google Photos API Service page click on<a href='https://console.cloud.google.com/apis/credentials/consent'>OAuth consent screen</a>(below Credentials) and define the consent screen</p>
+<p>Add a Test user: specify the email of the google account you want to use for testing the API call</p>
+<figure>
+	<img src='https://assets.insightmediagroup.io/media/wp-content/uploads/2022/05/1XtiLnHTySDK33W7lwwDXkg.png' alt="" />
+	<figcaption>Add users to consent screen</figcaption>
+</figure>
+<h2>Create API/OAuth credentials</h2>
+<p>On the left side of the Google Photos API Service page click on Credentials</p>
+<p>Click on Create Credentials and create an OAuth client ID</p>
+<p>As application type, I am choosing Desktop app and giving your client you want to use to call the API a name</p>
+<p>Download the JSON file to the created credentials, rename it to client_secret.json and save it in the folder credentials.</p>
+<figure>
+	<img src='https://assets.insightmediagroup.io/media/wp-content/uploads/2022/05/1tFklMQo3ZuXuzqwOu9jo9A.gif'/>
+	<figcaption>Create credentials</figcaption>
+</figure>
+<h2>Use the Google Photo Library API for the first time:</h2>
+<p>The following section shows how to use OAuth Credentials for authentication with the Google Library API. The code section below covers the following steps:</p>
+<dl>
+	<dt>Create GooglePhotosApi object</dt><dd><xmp>google_photos_api = GooglePhotosApi()</xmp></dd>
+	<dt>The function</dt><dd><xmp>run_local_server()</xmp></dd>
+	<dt>file</dt><dd><xmp>cred = google_photos_api.run_local_server()</xmp></dd>
+	<dt>Calling the API for the first time (OAuth 2.0 Authorization Flow)</dt><dd><xmp>Google will ask you if you want to grant the App the required permissions defined in the scope</xmp></dd>
+	<dt></dt><dd><xmp></xmp></dd>
+</dl>
+<p>checks if there is already a valid token stored in a .pickle file, if not, its running the<strong>OAuth 2.0 Authorization Flow</strong>using the client_secret.json</p>
+<figure>
+	<img src='https://assets.insightmediagroup.io/media/wp-content/uploads/2022/05/1qA8l8cjbozigOFmcyx5hcw.png' alt="" />
+	<figcaption>Image by the author</figcaption>
+</figure>
+<p>Since this is only a test app at the moment, Google will make you aware of that. Click Continue to proceed. Once you have granted the application the necessary permissions, a token_xxx.pickle file is created, downloaded and stored in the folder /credentials/</p>
+<p>This token file is used for future API requests.</p>
+<figure>
+	<img src='https://assets.insightmediagroup.io/media/wp-content/uploads/2022/05/1pfYEhMYjuP3QzkvIUzagTA.png' alt="" />
+	<figcaption>Generated token file after first API call</figcaption>
+</figure>
+<h2>Use Pythons requests module and the token file to retrieve data from Google Photos</h2>
+<p>The following function sends a post request to the Media API to get a list of all entries. Since the API return is limited to 100 items, the search is narrowed down to one day. Thus, this kind of call would only miss images if more than 100 images were created/uploaded in found one day.</p>
+<p>Use the response of the API to write the results and required metadata into a data frame and return it:</p>
+<h2>Use the defined functions to download media items from Google Photos</h2>
+<p>a. Create a list with all files already downloaded to the /downloads/ folder</p>
+<p>b. Define a list of all dates from start date to end date (today)</p>
+<p>c. Execute the API call for all dates to get a list with all media items. API returns: id, filename, baseUrl</p>
+<p>Base URLs within the Google Photos Library API allow you to access the bytes of the media items. They are valid for 60 minutes. (<a href='https://developers.google.com/photos/library/guides/access-media-items'>access-media-items</a>)</p>
+<p>d. Compare the list of media items with files downloaded in /downloads/ folder with media items in Google Photos to download items not downloaded yet. You can now use the baseUrl and the python requests module to send a get request for each media item.</p>
+<p>e. Save a list with all media items as.csv in /media_items_list/</p>
+<h2>Summary</h2>
+<p>The article describes how to download (and manipulate) Google Photos content using the Google Photos REST API with Python.</p>
+<p>I mainly use the API to search images taken with my smartphone for text and features and push the extracted information to Notion.</p>
+<h2>References</h2>
+<p>[Sta21] Error 403: <a href='https://stackoverflow.com/questions/65184355/error-403-access-denied-from-google-authentication-web-api-despite-google-acc'>access_denied from Google authentication web API, 2021</a></p>
+<p>[Red20] RedHat: <a href='https://www.redhat.com/en/topics/api/what-is-a-rest-api'>What is a REST API ?, 2020</a></p>
+</body></html>
